@@ -25,7 +25,7 @@ $16 777 216 = 8^8$ instead of 4 426 165 368. By generating permutations that are
 
 One of the typical algorithms for solving the problem is the use of a search with a return: the first queen is placed on the first horizontal, then each next one is placed on the next so that it is not beaten by previously installed queens. If there are no free fields at the next stage of setting, a step back occurs — the previously installed queen is rearranged.
 
-# Realization
+# Realization on python
 ## main.py
 ``` python
     import time
@@ -201,4 +201,76 @@ One of the typical algorithms for solving the problem is the use of a search wit
     if __name__ == '__main__':
         board = Board(size=8)
         board.draw()
+```
+
+# Realization on Postgresql
+## fasp.sql
+``` sql
+      with numbered_rows as (
+      select ROW_NUMBER() over (order by a) as rn
+      from generate_series(1, 8) as a
+      ),
+      all_combinations AS (
+            select a, b, c, d, e, f, g, h.rn as h
+            from (select  a, b, c, d, e, f, g.rn as g
+                  from (select a, b, c, d, e, f.rn as f
+                        from (select a, b, c, d, e.rn as e
+                              from (select a, b, c, d.rn as d
+                                    from (select a, b, c.rn as c
+                                          from (select a.rn as a, b.rn as b
+                                                from numbered_rows a cross join numbered_rows b
+                                                where a.rn not in (b.rn - 1, b.rn, b.rn + 1) ) ab cross join numbered_rows c
+                                          where ab.a not in (c.rn, c.rn + 2, c.rn - 2)
+                                                and ab.b not in (c.rn, c.rn + 1, c.rn - 1) ) abc cross join numbered_rows d
+                                    where abc.a not in (d.rn, d.rn + 3, d.rn - 3)
+                                    and abc.b not in (d.rn, d.rn + 2, d.rn - 2)
+                                    and abc.c not in (d.rn, d.rn + 1, d.rn - 1) ) abcd cross join numbered_rows e
+                              where abcd.a not in (e.rn, e.rn + 4, e.rn - 4)
+                              and abcd.b not in (e.rn, e.rn + 3, e.rn - 3)
+                              and abcd.c not in (e.rn, e.rn + 2, e.rn - 2)
+                              and abcd.d not in (e.rn, e.rn + 1, e.rn - 1)) abcde cross join numbered_rows f
+                        where abcde.a not in (f.rn, f.rn + 5, f.rn - 5)
+                        and abcde.b not in (f.rn, f.rn + 4, f.rn - 4)
+                        and abcde.c not in (f.rn, f.rn + 3, f.rn - 3)
+                        and abcde.d not in (f.rn, f.rn + 2, f.rn - 2)
+                        and abcde.e not in (f.rn, f.rn + 1, f.rn - 1)) abcdef cross join numbered_rows g
+                  where abcdef.a not in (g.rn, g.rn + 6, g.rn - 6)
+                  and abcdef.b not in (g.rn, g.rn + 5, g.rn - 5)
+                  and abcdef.c not in (g.rn, g.rn + 4, g.rn - 4)
+                  and abcdef.d not in (g.rn, g.rn + 3, g.rn - 3)
+                  and abcdef.e not in (g.rn, g.rn + 2, g.rn - 2)
+                  and abcdef.f not in (g.rn, g.rn + 1, g.rn - 1)) abcdefg cross join numbered_rows h
+            where abcdefg.a not in (h.rn, h.rn + 7, h.rn - 7)
+            and abcdefg.b not in (h.rn, h.rn + 6, h.rn - 6)
+            and abcdefg.c not in (h.rn, h.rn + 5, h.rn - 5)
+            and abcdefg.d not in (h.rn, h.rn + 4, h.rn - 4)
+            and abcdefg.e not in (h.rn, h.rn + 3, h.rn - 3)
+            and abcdefg.f not in (h.rn, h.rn + 2, h.rn - 2)
+            and abcdefg.g not in (h.rn, h.rn + 1, h.rn - 1)
+      )
+
+      select *
+      from all_combinations;
+```
+
+## simple.sql
+``` sql
+  drop table if exists table;
+  create table if not exists table(A int,
+  B int,C int,
+  D int,E int,
+  F int,G int,
+  H int,
+  n int);
+
+  WITH RECURSIVE table(A,B,C,D,E,F,G,H,n) AS (VALUES (1,1,1,1,1,1,1,1,1)
+    UNION ALL  SELECT mod(n/1,8)+1,mod(n/8,8)+1,mod(n/64,8)+1,mod(n/512,8)+1,mod(n/4096,8)+1,mod(n/32768,8)+1,mod(n/262144,8)+1,mod(n/2097152,8)+1,n+1 from table WHERE table.n < 16777216
+  )select A,B,C,D,E,F,G,H from table
+  WHERE A NOT IN (B, B-1, B+1, C, C-2, C+2, D, D-3, D+3, E, E-4, E+4, F, F-5, F+5, G, G-6, G+6, H, H-7, H+7) and
+        B NOT IN (C, C-1, C+1, D, D-2, D+2, E, E-3, E+3, F, F-4, F+4, G, G-5, G+5, H, H-6, H+6) and
+        C NOT IN (D, D-1, D+1, E, E-2, E+2, F, F-3, F+3, G, G-4, G+4, H, H-5, H+5) and
+        D NOT IN (E, E-1, E+1, F, F-2, F+2, G, G-3, G+3, H, H-4, H+4) and
+        E NOT IN (F, F-1, F+1, G, G-2, G+2, H, H-3, H+3) and
+        F NOT IN (G, G-1, G+1, H, H-2, H+2) and
+        G NOT IN (H, H-1, H+1)
 ```

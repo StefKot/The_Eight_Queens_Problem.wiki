@@ -29,7 +29,7 @@ One of the typical algorithms for solving the problem is the use of a search wit
 
 # Realization on python
 Outputs 92 solutions in turn in this form.
-![image](https://github.com/StefKot/The_Eight_Queens_Problem/assets/96449266/881d6a4b-f682-45c0-97a2-1850c07cec8a "Outputs 92 solutions in turn in this form.")
+![image](https://github.com/StefKot/The_Eight_Queens_Problem/assets/96449266/6805d873-22cb-428a-9a97-c4d1668a2aa8 "Outputs 92 solutions in turn in this form.")
 ## main.py
 ``` python
     import time
@@ -208,7 +208,10 @@ Outputs 92 solutions in turn in this form.
 ```
 
 # Realization on Postgresql
-## fasp.sql
+Outputs 92 solutions in turn in this form.
+![image](https://github.com/StefKot/The_Eight_Queens_Problem/assets/96449266/65310c3a-8cb8-4c23-87fb-fc5c9457af60 "Outputs 92 solutions in turn in this form.")
+
+## fast.sql
 ``` sql
       with numbered_rows as (
       select ROW_NUMBER() over (order by a) as rn

@@ -27,6 +27,7 @@ One of the typical algorithms for solving the problem is the use of a search wit
 
 # Realization
 ## main.py
+``` python
     import time
     import cv2
     from board import Board
@@ -90,7 +91,10 @@ One of the typical algorithms for solving the problem is the use of a search wit
             board.panel = cv2.putText(board.panel, f'Solution {solution_index}', (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2, cv2.LINE_AA)   # показывает номер решения в левом углу изображения
 
             board.show()   # визуализирует шахматную доску с помощью OpenCV
+```
+
 ## utils.py
+``` python
     import os
 
     DATA_DIR = 'data'
@@ -118,7 +122,10 @@ One of the typical algorithms for solving the problem is the use of a search wit
     def make_dirs(path):
         os.makedirs(path, exist_ok=True)
         return path
+```
+
 ## board.py
+``` python
     import cv2
     import numpy as np
     from utils import PIECES, COLOR_SCHEME
@@ -194,3 +201,4 @@ One of the typical algorithms for solving the problem is the use of a search wit
     if __name__ == '__main__':
         board = Board(size=8)
         board.draw()
+```

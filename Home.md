@@ -27,7 +27,7 @@ $$\Large16 777 216 = 8^8$$ instead of 4 426 165 368. By generating permutations 
 
 One of the typical algorithms for solving the problem is the use of a search with a return: the first queen is placed on the first horizontal, then each next one is placed on the next so that it is not beaten by previously installed queens. If there are no free fields at the next stage of setting, a step back occurs — the previously installed queen is rearranged.
 
-# Realization on python
+# Realization on Python 
 Outputs 92 solutions in turn in this form.
 ![image](https://github.com/StefKot/The_Eight_Queens_Problem/assets/96449266/6805d873-22cb-428a-9a97-c4d1668a2aa8 "Outputs 92 solutions in turn in this form.")
 ## main.py
